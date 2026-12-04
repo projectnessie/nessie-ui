@@ -18,7 +18,7 @@
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
-const chalk = require("chalk");
+const chalk = require("chalk").default;
 
 function checkRequiredFiles(files) {
   const missing = files.filter((file) => !fs.existsSync(file));
