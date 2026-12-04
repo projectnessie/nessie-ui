@@ -126,11 +126,11 @@ const CommitDetails = (props: {
     );
   };
 
-  if (!commitDetails) {
-    return <EmptyMessageView />;
-  }
-
-  return <Fragment>{renderDetailsView()}</Fragment>;
+  return commitDetails ? (
+    <Fragment>{renderDetailsView()}</Fragment>
+  ) : (
+    <EmptyMessageView />
+  );
 };
 
 export default CommitDetails;
