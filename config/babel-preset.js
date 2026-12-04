@@ -43,11 +43,6 @@ module.exports = function (api, opts) {
     );
   }
 
-  const useESModules = validateBoolOption(
-    "useESModules",
-    options.useESModules,
-    isEnvDevelopment || isEnvProduction
-  );
   const areHelpersEnabled = validateBoolOption(
     "helpers",
     options.helpers,
@@ -64,6 +59,11 @@ module.exports = function (api, opts) {
     : undefined;
 
   return {
+    // Babel 8 replacement for the former `loose: true` of the class-features plugins.
+    assumptions: {
+      setPublicClassFields: true,
+      privateFieldsAsProperties: true,
+    },
     presets: [
       isEnvTest && [
         require("@babel/preset-env").default,
@@ -76,8 +76,6 @@ module.exports = function (api, opts) {
       (isEnvProduction || isEnvDevelopment) && [
         require("@babel/preset-env").default,
         {
-          useBuiltIns: "entry",
-          corejs: 3,
           exclude: ["transform-typeof-symbol"],
         },
       ],
@@ -85,7 +83,6 @@ module.exports = function (api, opts) {
         require("@babel/preset-react").default,
         {
           development: isEnvDevelopment || isEnvTest,
-          ...(options.runtime !== "automatic" ? { useBuiltIns: true } : {}),
           runtime: options.runtime || "classic",
         },
       ],
@@ -93,33 +90,14 @@ module.exports = function (api, opts) {
     ].filter(Boolean),
     plugins: [
       require("babel-plugin-macros"),
-      [
-        require("@babel/plugin-transform-class-properties").default,
-        {
-          loose: true,
-        },
-      ],
-      [
-        require("@babel/plugin-transform-private-methods").default,
-        {
-          loose: true,
-        },
-      ],
-      [
-        require("@babel/plugin-transform-private-property-in-object").default,
-        {
-          loose: true,
-        },
-      ],
+      require("@babel/plugin-transform-class-properties").default,
+      require("@babel/plugin-transform-private-methods").default,
+      require("@babel/plugin-transform-private-property-in-object").default,
       require("@babel/plugin-transform-numeric-separator").default,
-      [
+      areHelpersEnabled && [
         require("@babel/plugin-transform-runtime").default,
         {
-          corejs: false,
-          helpers: areHelpersEnabled,
           version: require("@babel/runtime/package.json").version,
-          regenerator: true,
-          useESModules,
           absoluteRuntime: absoluteRuntimePath,
         },
       ],

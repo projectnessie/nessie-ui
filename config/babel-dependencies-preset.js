@@ -73,24 +73,18 @@ module.exports = function (_api, opts) {
       (isEnvProduction || isEnvDevelopment) && [
         require("@babel/preset-env").default,
         {
-          useBuiltIns: "entry",
-          corejs: 3,
           exclude: ["transform-typeof-symbol"],
         },
       ],
     ].filter(Boolean),
     plugins: [
-      [
+      areHelpersEnabled && [
         require("@babel/plugin-transform-runtime").default,
         {
-          corejs: false,
-          helpers: areHelpersEnabled,
           version: require("@babel/runtime/package.json").version,
-          regenerator: true,
-          useESModules: isEnvDevelopment || isEnvProduction,
           absoluteRuntime: absoluteRuntimePath,
         },
       ],
-    ],
+    ].filter(Boolean),
   };
 };
