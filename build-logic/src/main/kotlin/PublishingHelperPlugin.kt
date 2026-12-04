@@ -82,88 +82,85 @@ constructor(private val softwareComponentFactory: SoftwareComponentFactory) : Pl
                   inputs
                     .file(rootProject.file("gradle/contributors.csv"))
                     .withPathSensitivity(PathSensitivity.RELATIVE)
-                  doFirst {
-                    val e = rootProject.extensions.getByType(PublishingHelperExtension::class.java)
+                  // Not in `doFirst`: Gradle (9.9+) finalizes the POM properties before task
+                  // actions run.
+                  val e = rootProject.extensions.getByType(PublishingHelperExtension::class.java)
+                  val repoUrl = e.nessieRepoName.map { "https://github.com/projectnessie/$it" }
 
-                    val nessieRepoName = e.nessieRepoName.get()
-
-                    inceptionYear.set(e.inceptionYear.get())
-                    url.set("https://github.com/projectnessie/$nessieRepoName")
-                    organization {
-                      name.set("Project Nessie")
-                      url.set("https://projectnessie.org")
+                  inceptionYear.set(e.inceptionYear)
+                  url.set(repoUrl)
+                  organization {
+                    name.set("Project Nessie")
+                    url.set("https://projectnessie.org")
+                  }
+                  licenses {
+                    license {
+                      name.set("Apache-2.0") // SPDX-ID
+                      url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
                     }
-                    licenses {
-                      license {
-                        name.set("Apache-2.0") // SPDX-ID
-                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                      }
+                  }
+                  mailingLists {
+                    mailingList {
+                      name.set("Project Nessie List")
+                      subscribe.set("projectnessie-subscribe@googlegroups.com")
+                      unsubscribe.set("projectnessie-unsubscribe@googlegroups.com")
+                      post.set("projectnessie@googlegroups.com")
+                      archive.set("https://groups.google.com/g/projectnessie")
                     }
-                    mailingLists {
-                      mailingList {
-                        name.set("Project Nessie List")
-                        subscribe.set("projectnessie-subscribe@googlegroups.com")
-                        unsubscribe.set("projectnessie-unsubscribe@googlegroups.com")
-                        post.set("projectnessie@googlegroups.com")
-                        archive.set("https://groups.google.com/g/projectnessie")
-                      }
+                  }
+                  scm {
+                    connection.set(repoUrl.map { "scm:git:$it" })
+                    developerConnection.set(repoUrl.map { "scm:git:$it" })
+                    url.set(repoUrl.map { "$it/tree/main" })
+                    val version = project.version.toString()
+                    if (!version.endsWith("-SNAPSHOT")) {
+                      tag.set("nessie-$version")
                     }
-                    scm {
-                      connection.set("scm:git:https://github.com/projectnessie/$nessieRepoName")
-                      developerConnection.set(
-                        "scm:git:https://github.com/projectnessie/$nessieRepoName"
-                      )
-                      url.set("https://github.com/projectnessie/$nessieRepoName/tree/main")
-                      val version = project.version.toString()
-                      if (!version.endsWith("-SNAPSHOT")) {
-                        tag.set("nessie-$version")
-                      }
-                    }
-                    issueManagement {
-                      system.set("GitHub")
-                      url.set("https://github.com/projectnessie/$nessieRepoName/issues")
-                    }
-                    developers {
-                      rootProject.layout.projectDirectory
-                        .file("gradle/developers.csv")
-                        .asFile
-                        .readLines()
-                        .map { line -> line.trim() }
-                        .filter { line -> line.isNotEmpty() && !line.startsWith("#") }
-                        .forEach { line ->
-                          val args = line.split(",")
-                          if (args.size < 3) {
-                            throw GradleException(
-                              "gradle/developers.csv contains invalid line '${line}'"
-                            )
-                          }
-                          developer {
-                            id.set(args[0])
-                            name.set(args[1])
-                            url.set(args[2])
-                          }
+                  }
+                  issueManagement {
+                    system.set("GitHub")
+                    url.set(repoUrl.map { "$it/issues" })
+                  }
+                  developers {
+                    rootProject.layout.projectDirectory
+                      .file("gradle/developers.csv")
+                      .asFile
+                      .readLines()
+                      .map { line -> line.trim() }
+                      .filter { line -> line.isNotEmpty() && !line.startsWith("#") }
+                      .forEach { line ->
+                        val args = line.split(",")
+                        if (args.size < 3) {
+                          throw GradleException(
+                            "gradle/developers.csv contains invalid line '${line}'"
+                          )
                         }
-                    }
-                    contributors {
-                      rootProject.layout.projectDirectory
-                        .file("gradle/contributors.csv")
-                        .asFile
-                        .readLines()
-                        .map { line -> line.trim() }
-                        .filter { line -> line.isNotEmpty() && !line.startsWith("#") }
-                        .forEach { line ->
-                          val args = line.split(",")
-                          if (args.size > 2) {
-                            throw GradleException(
-                              "gradle/contributors.csv contains invalid line '${line}'"
-                            )
-                          }
-                          contributor {
-                            name.set(args[0])
-                            url.set(args[1])
-                          }
+                        developer {
+                          id.set(args[0])
+                          name.set(args[1])
+                          url.set(args[2])
                         }
-                    }
+                      }
+                  }
+                  contributors {
+                    rootProject.layout.projectDirectory
+                      .file("gradle/contributors.csv")
+                      .asFile
+                      .readLines()
+                      .map { line -> line.trim() }
+                      .filter { line -> line.isNotEmpty() && !line.startsWith("#") }
+                      .forEach { line ->
+                        val args = line.split(",")
+                        if (args.size > 2) {
+                          throw GradleException(
+                            "gradle/contributors.csv contains invalid line '${line}'"
+                          )
+                        }
+                        contributor {
+                          name.set(args[0])
+                          url.set(args[1])
+                        }
+                      }
                   }
                 }
               }
