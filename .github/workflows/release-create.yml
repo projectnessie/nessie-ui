@@ -45,6 +45,10 @@ on:
         type: string
         default: "minor"
 
+# Jobs that need more than this must declare it explicitly.
+permissions:
+  contents: read
+
 jobs:
   create-release:
     name: Create release
