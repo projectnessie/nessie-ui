@@ -16,6 +16,7 @@ runs:
       uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
+        verify-signature: true
         java-version: ${{ inputs.java-version }}
         server-id: ossrh
         server-username: MAVEN_USERNAME
